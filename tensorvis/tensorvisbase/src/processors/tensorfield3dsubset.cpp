@@ -55,7 +55,16 @@ TensorField3DSubset::TensorField3DSubset()
     addProperty(origin_);
     addProperty(offset_);
 
-    inport_.onChange([&]() {
+    origin_.onChange([this]() {
+        if (!inport_.hasData()) return;
+        auto origin = origin_.get();
+
+        offset_.setMaxValue(inport_.getData()->getDimensions() - origin - size3_t(1));
+    });
+}
+
+void TensorField3DSubset::process() {
+    if (inport_.isChanged() && inport_.hasData()) {
         auto dimensions = inport_.getData()->getDimensions();
         origin_.setMaxValue(dimensions - size3_t(1));
         origin_.setMinValue(ivec3(0));
@@ -73,17 +82,8 @@ TensorField3DSubset::TensorField3DSubset()
         if (offset.z > maxOffset.z) newOffset.z = maxOffset.z;
 
         offset_.set(newOffset);
-    });
+    }
 
-    origin_.onChange([this]() {
-        if (!inport_.hasData()) return;
-        auto origin = origin_.get();
-
-        offset_.setMaxValue(inport_.getData()->getDimensions() - origin - size3_t(1));
-    });
-}
-
-void TensorField3DSubset::process() {
     auto tensorField = inport_.getData();
 
     auto dimensions = size3_t(offset_.get() + size3_t(1));

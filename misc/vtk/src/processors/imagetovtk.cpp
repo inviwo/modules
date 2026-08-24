@@ -94,14 +94,14 @@ ImageToVTK::ImageToVTK()
 
     addPorts(inport_, outport_);
     addProperties(layer_, layerIndex_);
-
-    inport_.onChange([&]() {
-        int layers = static_cast<int>(inport_.getData()->getNumberOfColorLayers());
-        layerIndex_.setMaxValue(layers - 1);
-    });
 }
 
 void ImageToVTK::process() {
+    if (inport_.isChanged()) {
+        int layers = static_cast<int>(inport_.getData()->getNumberOfColorLayers());
+        layerIndex_.setMaxValue(layers - 1);
+    }
+
     auto image = inport_.getData();
 
     auto layer = image->getLayer(layer_.getSelectedValue(), layerIndex_.get());

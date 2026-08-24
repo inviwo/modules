@@ -199,22 +199,6 @@ IntegralLinesToDataFrame::IntegralLinesToDataFrame()
     addProperties(includeLineID_, includeNumberOfPoints_, includeLineLength_, includeTortuosity_,
                   includeTerminationReason_, includeEntropy_, includeStartPositions_,
                   includeEndPositions_, metaDataSettings_);
-
-    lines_.onChange([this]() {
-        if (auto lines = lines_.getData()) {
-            if (lines->size() > 0) {
-                for (const auto& p : metaDataSettings_.getPropertiesByType<MetaDataSettings>()) {
-                    p->setVisible(false);
-                }
-
-                for (const auto& keyBuf : lines->front().getMetaDataBuffers()) {
-                    auto prop = geMetaDataSettings(keyBuf.first);
-                    prop->setVisible(true);
-                    prop->updateDataFormat(keyBuf.second->getDataFormat());
-                }
-            }
-        }
-    });
 }
 
 namespace detail {
@@ -228,6 +212,22 @@ std::vector<T>& createColumn(DataFrame& df, std::string name) {
 }  // namespace detail
 
 void IntegralLinesToDataFrame::process() {
+    if (lines_.isChanged()) {
+        if (auto lines = lines_.getData()) {
+            if (lines->size() > 0) {
+                for (const auto& p : metaDataSettings_.getPropertiesByType<MetaDataSettings>()) {
+                    p->setVisible(false);
+                }
+
+                for (const auto& keyBuf : lines->front().getMetaDataBuffers()) {
+                    auto prop = geMetaDataSettings(keyBuf.first);
+                    prop->setVisible(true);
+                    prop->updateDataFormat(keyBuf.second->getDataFormat());
+                }
+            }
+        }
+    }
+
     auto lines = lines_.getData();
 
     auto df = std::make_shared<DataFrame>(static_cast<std::uint32_t>(lines->size()));

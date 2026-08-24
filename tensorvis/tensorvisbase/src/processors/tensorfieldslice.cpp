@@ -78,51 +78,30 @@ TensorFieldSlice::TensorFieldSlice()
 
     planeColor_.setSemantics(PropertySemantics::Color);
     addProperty(planeColor_);
-
-    inport_.onChange([&]() {
-        if (!inport_.hasData() || !inport_.getData().get()) return;
-
-        size_t numSlices{0};
-        auto dimensions3D = inport_.getData()->getDimensions();
-
-        switch (sliceAlongAxis_.get()) {
-            case CartesianCoordinateAxis::X:
-                numSlices = dimensions3D.x;
-                break;
-            case CartesianCoordinateAxis::Y:
-                numSlices = dimensions3D.y;
-                break;
-            case CartesianCoordinateAxis::Z:
-                numSlices = dimensions3D.z;
-                break;
-        }
-        sliceNr_.setMinValue(0);
-        sliceNr_.setMaxValue(numSlices - 1);
-    });
-
-    sliceAlongAxis_.onChange([&]() {
-        if (!inport_.hasData() || !inport_.getData().get()) return;
-
-        size_t numSlices{0};
-        auto dimensions3D = inport_.getData()->getDimensions();
-
-        switch (sliceAlongAxis_.get()) {
-            case CartesianCoordinateAxis::X:
-                numSlices = dimensions3D.x;
-                break;
-            case CartesianCoordinateAxis::Y:
-                numSlices = dimensions3D.y;
-                break;
-            case CartesianCoordinateAxis::Z:
-                numSlices = dimensions3D.z;
-                break;
-        }
-        sliceNr_.setMinValue(0);
-        sliceNr_.setMaxValue(numSlices - 1);
-    });
 }
 
 void TensorFieldSlice::process() {
+    if (inport_.isChanged() || sliceAlongAxis_.isModified()) {
+        if (inport_.hasData()) {
+            size_t numSlices{0};
+            auto dimensions3D = inport_.getData()->getDimensions();
+
+            switch (sliceAlongAxis_.get()) {
+                case CartesianCoordinateAxis::X:
+                    numSlices = dimensions3D.x;
+                    break;
+                case CartesianCoordinateAxis::Y:
+                    numSlices = dimensions3D.y;
+                    break;
+                case CartesianCoordinateAxis::Z:
+                    numSlices = dimensions3D.z;
+                    break;
+            }
+            sliceNr_.setMinValue(0);
+            sliceNr_.setMaxValue(numSlices - 1);
+        }
+    }
+
     uvec3 axis{};
     auto tensorField = inport_.getData();
     auto dimensions = tensorField->getDimensions();

@@ -55,7 +55,16 @@ TensorField2DSubset::TensorField2DSubset()
     addProperty(origin_);
     addProperty(offset_);
 
-    inport_.onChange([&]() {
+    origin_.onChange([this]() {
+        if (!inport_.hasData()) return;
+        auto origin = origin_.get();
+
+        offset_.setMaxValue(inport_.getData()->getDimensions<size_t>() - origin - size2_t{1});
+    });
+}
+
+void TensorField2DSubset::process() {
+    if (inport_.isChanged() && inport_.hasData()) {
         auto dimensions = inport_.getData()->getDimensions<size_t>();
         origin_.setMaxValue(dimensions - size2_t{1});
         origin_.setMinValue(size2_t{0});
@@ -72,17 +81,8 @@ TensorField2DSubset::TensorField2DSubset()
         if (offset.y > maxOffset.y) newOffset.y = maxOffset.y;
 
         offset_.set(newOffset);
-    });
+    }
 
-    origin_.onChange([this]() {
-        if (!inport_.hasData()) return;
-        auto origin = origin_.get();
-
-        offset_.setMaxValue(inport_.getData()->getDimensions<size_t>() - origin - size2_t{1});
-    });
-}
-
-void TensorField2DSubset::process() {
     auto tensorField = inport_.getData();
 
     auto dimensions = size2_t(offset_.get() + size2_t{1});
