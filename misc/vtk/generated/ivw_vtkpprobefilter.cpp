@@ -1,5 +1,5 @@
 #include "ivw_vtkpprobefilter.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -70,11 +70,10 @@ struct Wrapper3 {
         filter.SetPassFieldArrays(property.get());
         return true;
     }
-    BoolProperty property{
-        "PassFieldArrays", "PassFieldArrays",
-        R"(Set whether to pass the field-data arrays from the Input i.e. the input
+    BoolProperty property{"PassFieldArrays", "PassFieldArrays",
+                          R"(Set whether to pass the field-data arrays from the Input i.e. the input
 providing the geometry to the output. On by default.)"_help,
-        true};
+                          true};
 };
 
 struct Wrapper4 {
@@ -138,8 +137,8 @@ not it lies at an input point. The Probe filter operates on any type of
 data and produces polygonal output (a line).)ivw";
 };
 
-void registervtkPProbeFilter(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<vtkPProbeFilter>>();
+std::unique_ptr<ProcessorFactoryObject> registervtkPProbeFilter() {
+    return std::make_unique<ProcessorFactoryObjectTemplate<VTKGenericProcessor<vtkPProbeFilter>>>();
 }
 
 }  // namespace vtkwrapper

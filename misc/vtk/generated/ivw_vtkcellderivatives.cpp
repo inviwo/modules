@@ -1,5 +1,5 @@
 #include "ivw_vtkcellderivatives.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -43,13 +43,10 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"SelectInputScalars", "Scalars",
-                              R"(This property indicates the name of the scalar array to
-differentiate.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"SelectInputScalars", "Scalars",
+                               R"(This property indicates the name of the scalar array to
+differentiate.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -72,13 +69,10 @@ struct Wrapper1 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"SelectInputVectors", "Vectors",
-                              R"(This property indicates the name of the vector array to
-differentiate.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"SelectInputVectors", "Vectors",
+                               R"(This property indicates the name of the vector array to
+differentiate.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -150,8 +144,9 @@ input vectors (a tensor); or you may choose to pass data
 through to the output.)ivw";
 };
 
-void registervtkCellDerivatives(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<vtkCellDerivatives>>();
+std::unique_ptr<ProcessorFactoryObject> registervtkCellDerivatives() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<vtkCellDerivatives>>>();
 }
 
 }  // namespace vtkwrapper

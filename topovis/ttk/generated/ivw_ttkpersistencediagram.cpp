@@ -1,5 +1,5 @@
 #include "ivw_ttkpersistencediagram.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -44,12 +44,9 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"ScalarFieldNew", "Scalar Field",
-                              R"(Select the scalar field to process.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"ScalarFieldNew", "Scalar Field",
+                               R"(Select the scalar field to process.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -83,13 +80,10 @@ struct Wrapper2 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{
-            "InputOffsetScalarFieldNameNew", "Input Offset Field",
-            R"(Select the input offset field (used to disambiguate flat plateaus).)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{
+        "InputOffsetScalarFieldNameNew", "Input Offset Field",
+        R"(Select the input offset field (used to disambiguate flat plateaus).)"_help,
+        std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -484,8 +478,9 @@ https://topology-tool-kit.github.io/examples/topologicalOptimization_pegasus/
 - https://topology-tool-kit.github.io/examples/uncertainStartingVortex/)ivw";
 };
 
-void registerttkPersistenceDiagram(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkPersistenceDiagram>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkPersistenceDiagram() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<ttkPersistenceDiagram>>>();
 }
 
 }  // namespace vtkwrapper

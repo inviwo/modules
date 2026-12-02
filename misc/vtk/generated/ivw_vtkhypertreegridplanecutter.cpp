@@ -1,5 +1,5 @@
 #include "ivw_vtkhypertreegridplanecutter.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -45,13 +45,12 @@ struct Wrapper1 {
         filter.SetDual(property.get());
         return true;
     }
-    BoolProperty property{
-        "UseDualGrid", "UseDualGrid",
-        R"(If enabled, the output plane is computed using the dual grid, providing
+    BoolProperty property{"UseDualGrid", "UseDualGrid",
+                          R"(If enabled, the output plane is computed using the dual grid, providing
 perfect connectivity at the cost of speed. If disabled, the AMR mesh
 is used directly, and the output is obtained faster and is more useful
 for rendering.)"_help,
-        false};
+                          false};
 };
 
 #include <warn/pop>
@@ -76,8 +75,9 @@ struct VTKTraits<vtkHyperTreeGridPlaneCutter> {
 polygonal data intersection surface.)ivw";
 };
 
-void registervtkHyperTreeGridPlaneCutter(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<vtkHyperTreeGridPlaneCutter>>();
+std::unique_ptr<ProcessorFactoryObject> registervtkHyperTreeGridPlaneCutter() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<vtkHyperTreeGridPlaneCutter>>>();
 }
 
 }  // namespace vtkwrapper

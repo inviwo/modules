@@ -1,5 +1,5 @@
 #include "ivw_ttkplanargraphlayout.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -66,11 +66,8 @@ struct Wrapper2 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"SequenceArray", "Sequence Array", R"(Sequence Scalar Array.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"SequenceArray", "Sequence Array", R"(Sequence Scalar Array.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -102,11 +99,8 @@ struct Wrapper4 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"SizeArray", "Size Array", R"(Size Scalar Array.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"SizeArray", "Size Array", R"(Size Scalar Array.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -139,11 +133,8 @@ struct Wrapper6 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"BranchArray", "Branch Array", R"(Branch Scalar Array.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"BranchArray", "Branch Array", R"(Branch Scalar Array.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -177,11 +168,8 @@ struct Wrapper8 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"LevelArray", "Level Array", R"(Level Scalar Array.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"LevelArray", "Level Array", R"(Level Scalar Array.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -317,8 +305,9 @@ Online examples:
 - https://topology-tool-kit.github.io/examples/nestedTrackingFromOverlap/)ivw";
 };
 
-void registerttkPlanarGraphLayout(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkPlanarGraphLayout>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkPlanarGraphLayout() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<ttkPlanarGraphLayout>>>();
 }
 
 }  // namespace vtkwrapper

@@ -1,5 +1,5 @@
 #include "ivw_vtkthreshold.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -43,13 +43,10 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"SelectInputScalars", "Scalars",
-                              R"(The value of this property contains the name of the
-scalar array from which to perform thresholding.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"SelectInputScalars", "Scalars",
+                               R"(The value of this property contains the name of the
+scalar array from which to perform thresholding.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -155,8 +152,8 @@ value for any of its points is within the chosen
 range.)ivw";
 };
 
-void registervtkThreshold(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<vtkThreshold>>();
+std::unique_ptr<ProcessorFactoryObject> registervtkThreshold() {
+    return std::make_unique<ProcessorFactoryObjectTemplate<VTKGenericProcessor<vtkThreshold>>>();
 }
 
 }  // namespace vtkwrapper

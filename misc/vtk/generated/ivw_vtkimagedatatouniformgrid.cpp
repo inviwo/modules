@@ -1,5 +1,5 @@
 #include "ivw_vtkimagedatatouniformgrid.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -43,12 +43,9 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"SelectInputScalars", "SelectInputScalars",
-                              R"(Specify the array to use for blanking.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"SelectInputScalars", "SelectInputScalars",
+                               R"(Specify the array to use for blanking.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -86,8 +83,9 @@ for point and/or cell blanking. By default, values of 0 in the specified
 array will result in a point or cell being blanked. Use Reverse to switch this.)ivw";
 };
 
-void registervtkImageDataToUniformGrid(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<vtkImageDataToUniformGrid>>();
+std::unique_ptr<ProcessorFactoryObject> registervtkImageDataToUniformGrid() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<vtkImageDataToUniformGrid>>>();
 }
 
 }  // namespace vtkwrapper

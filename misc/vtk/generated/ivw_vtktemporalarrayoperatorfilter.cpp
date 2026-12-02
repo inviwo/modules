@@ -1,5 +1,5 @@
 #include "ivw_vtktemporalarrayoperatorfilter.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -43,13 +43,10 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"SelectInputArray", "SelectInputArray",
-                              R"(This property lists the name of the array from which to
-use.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"SelectInputArray", "SelectInputArray",
+                               R"(This property lists the name of the array from which to
+use.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -130,8 +127,9 @@ struct VTKTraits<vtkTemporalArrayOperatorFilter> {
         R"ivw(Filter used to perform an operation on a data array at 2 different timesteps.)ivw";
 };
 
-void registervtkTemporalArrayOperatorFilter(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<vtkTemporalArrayOperatorFilter>>();
+std::unique_ptr<ProcessorFactoryObject> registervtkTemporalArrayOperatorFilter() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<vtkTemporalArrayOperatorFilter>>>();
 }
 
 }  // namespace vtkwrapper

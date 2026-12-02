@@ -1,5 +1,5 @@
 #include "ivw_ttkharmonicfield.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -44,12 +44,9 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"ScalarField", "Scalar Field",
-                              R"(Select the constraint value scalar field.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"ScalarField", "Scalar Field",
+                               R"(Select the constraint value scalar field.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Constraints";
 };
@@ -81,12 +78,9 @@ struct Wrapper2 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"ConstraintVerticesIdentifiers", "Constraint Vertices Identifiers",
-                              R"(Select the vertex identifier scalar field in the sources.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"ConstraintVerticesIdentifiers", "Constraint Vertices Identifiers",
+                               R"(Select the vertex identifier scalar field in the sources.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Constraints";
 };
@@ -253,8 +247,9 @@ Online Examples:
 - https://topology-tool-kit.github.io/examples/harmonicSkeleton/)ivw";
 };
 
-void registerttkHarmonicField(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkHarmonicField>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkHarmonicField() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<ttkHarmonicField>>>();
 }
 
 }  // namespace vtkwrapper

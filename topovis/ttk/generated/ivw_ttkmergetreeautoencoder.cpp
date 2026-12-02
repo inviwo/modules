@@ -1,5 +1,5 @@
 #include "ivw_ttkmergetreeautoencoder.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -322,12 +322,8 @@ struct Wrapper21 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"ClusteringArrayName", "Clustering Array Name",
-                              R"(Clustering array name.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"ClusteringArrayName", "Clustering Array Name",
+                               R"(Clustering array name.)"_help, std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Info";
 };
@@ -702,8 +698,9 @@ Online examples:
 - https://topology-tool-kit.github.io/examples/persistenceDiagramWAE/)ivw";
 };
 
-void registerttkMergeTreeAutoencoder(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkMergeTreeAutoencoder>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkMergeTreeAutoencoder() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<ttkMergeTreeAutoencoder>>>();
 }
 
 }  // namespace vtkwrapper

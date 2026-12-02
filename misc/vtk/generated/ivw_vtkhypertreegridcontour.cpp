@@ -1,5 +1,5 @@
 #include "ivw_vtkhypertreegridcontour.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -43,14 +43,11 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"SelectInputScalars", "Contour By",
-                              R"(This property specifies the name of the scalar array
+    CompositeProperty property{"SelectInputScalars", "Contour By",
+                               R"(This property specifies the name of the scalar array
 from which the contour filter will compute isolines and/or
-isosurfaces.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+isosurfaces.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -79,8 +76,9 @@ struct VTKTraits<vtkHyperTreeGridContour> {
         R"ivw(This filter extracts isocontours directly from HyperTreeGrid input datasets.)ivw";
 };
 
-void registervtkHyperTreeGridContour(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<vtkHyperTreeGridContour>>();
+std::unique_ptr<ProcessorFactoryObject> registervtkHyperTreeGridContour() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<vtkHyperTreeGridContour>>>();
 }
 
 }  // namespace vtkwrapper

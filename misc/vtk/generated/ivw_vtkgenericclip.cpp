@@ -1,5 +1,5 @@
 #include "ivw_vtkgenericclip.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -43,14 +43,11 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"SelectInputScalars", "Scalars",
-                              R"(If clipping with scalars, this property specifies the
+    CompositeProperty property{"SelectInputScalars", "Scalars",
+                               R"(If clipping with scalars, this property specifies the
 name of the scalar array on which to perform the clip
-operation.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+operation.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -125,8 +122,8 @@ data sets, and it returns unstructured grid data on
 output.)ivw";
 };
 
-void registervtkGenericClip(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<vtkGenericClip>>();
+std::unique_ptr<ProcessorFactoryObject> registervtkGenericClip() {
+    return std::make_unique<ProcessorFactoryObjectTemplate<VTKGenericProcessor<vtkGenericClip>>>();
 }
 
 }  // namespace vtkwrapper

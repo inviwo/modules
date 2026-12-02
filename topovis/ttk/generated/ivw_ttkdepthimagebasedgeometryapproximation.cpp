@@ -1,5 +1,5 @@
 #include "ivw_ttkdepthimagebasedgeometryapproximation.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -44,12 +44,9 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"DepthArray", "Depth Array",
-                              R"(A scalar array that contains depth values.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"DepthArray", "Depth Array",
+                               R"(A scalar array that contains depth values.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -151,8 +148,9 @@ Online examples:
 - https://topology-tool-kit.github.io/examples/geometryApproximation/)ivw";
 };
 
-void registerttkDepthImageBasedGeometryApproximation(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkDepthImageBasedGeometryApproximation>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkDepthImageBasedGeometryApproximation() {
+    return std::make_unique<ProcessorFactoryObjectTemplate<
+        VTKGenericProcessor<ttkDepthImageBasedGeometryApproximation>>>();
 }
 
 }  // namespace vtkwrapper

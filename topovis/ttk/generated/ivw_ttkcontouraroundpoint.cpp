@@ -1,5 +1,5 @@
 #include "ivw_ttkcontouraroundpoint.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -44,12 +44,9 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"ScalarAttribute", "Scalar Attribute",
-                              R"(Select the scalar attribute to consider.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"ScalarAttribute", "Scalar Attribute",
+                               R"(Select the scalar attribute to consider.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Domain";
 };
@@ -200,8 +197,9 @@ arrays: downNodeId: int, upNodeId: int.)"}};
     static constexpr std::string_view doc = R"ivw(TTK contourAroundPoint plugin.)ivw";
 };
 
-void registerttkContourAroundPoint(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkContourAroundPoint>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkContourAroundPoint() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<ttkContourAroundPoint>>>();
 }
 
 }  // namespace vtkwrapper
