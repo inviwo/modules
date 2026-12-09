@@ -399,7 +399,7 @@ auto ArrayBufferMapper::getBufferInfo(ArrayUsage type) -> BufferInfo* {
 ArrayBufferMapper::BufferInfo::BufferInfo(BufferType type, Source defaultSource,
                                           std::function<Transform()> makeTransform)
     : type{type}
-    , comp{toLower(fmt::to_string(type)), fmt::to_string(type)}
+    , comp{toLower(format_as(type)), format_as(type)}
     , source{"source", "Source"}
     , range("range", "Range", "Range of input data, before any transforms"_help, 0, 0,
             std::numeric_limits<double>::lowest(), std::numeric_limits<double>::max(), 1, 0,
