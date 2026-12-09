@@ -39,12 +39,13 @@
 
 #include <inviwo/vtk/ports/vtkoutport.h>
 
-#include <string_view>
-
 #include <glm/vec3.hpp>
 
 #include <vtkDataObject.h>
 #include <vtkDataObjectTypes.h>
+
+#include <string_view>
+#include <sstream>
 
 namespace inviwo::vtk {
 

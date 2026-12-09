@@ -30,6 +30,7 @@
 #include <inviwo/vtk/util/vtkbufferutils.h>
 
 #include <inviwo/core/util/utilities.h>
+#include <inviwo/core/util/stringconversion.h>
 #include <inviwo/core/processors/processor.h>
 #include <inviwo/core/datastructures/buffer/buffer.h>
 #include <inviwo/core/interaction/events/pickingevent.h>
@@ -398,7 +399,7 @@ auto ArrayBufferMapper::getBufferInfo(ArrayUsage type) -> BufferInfo* {
 ArrayBufferMapper::BufferInfo::BufferInfo(BufferType type, Source defaultSource,
                                           std::function<Transform()> makeTransform)
     : type{type}
-    , comp{toLower(enumToStr(type)), enumToStr(type)}
+    , comp{toLower(format_as(type)), format_as(type)}
     , source{"source", "Source"}
     , range("range", "Range", "Range of input data, before any transforms"_help, 0, 0,
             std::numeric_limits<double>::lowest(), std::numeric_limits<double>::max(), 1, 0,

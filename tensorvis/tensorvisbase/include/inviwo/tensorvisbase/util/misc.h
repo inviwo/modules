@@ -30,6 +30,8 @@
 #pragma once
 #include <inviwo/core/common/inviwo.h>
 
+#include <sstream>
+
 namespace inviwo::tensorutil {
 
 namespace detail {

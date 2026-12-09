@@ -210,10 +210,8 @@ struct DataTraits<InvariantSpace> {
     static constexpr std::string_view dataName() { return "InvariantSpace"; }
     static constexpr uvec3 colorCode() { return {10, 150, 235}; }
     static Document info(const InvariantSpace& data) {
-        std::ostringstream oss;
-        oss << data.getDataInfo();
         Document doc;
-        doc.append("p", oss.str());
+        doc.append("p", data.getDataInfo());
         return doc;
     }
 };
