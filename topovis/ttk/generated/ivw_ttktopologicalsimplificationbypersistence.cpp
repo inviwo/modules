@@ -1,5 +1,5 @@
 #include "ivw_ttktopologicalsimplificationbypersistence.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -44,12 +44,9 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"InputArray", "Input Array",
-                              R"(The scalar array that will be simplified.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"InputArray", "Input Array",
+                               R"(The scalar array that will be simplified.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -215,8 +212,9 @@ Online examples:
 - https://topology-tool-kit.github.io/examples/contourTreeAlignment/)ivw";
 };
 
-void registerttkTopologicalSimplificationByPersistence(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkTopologicalSimplificationByPersistence>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkTopologicalSimplificationByPersistence() {
+    return std::make_unique<ProcessorFactoryObjectTemplate<
+        VTKGenericProcessor<ttkTopologicalSimplificationByPersistence>>>();
 }
 
 }  // namespace vtkwrapper

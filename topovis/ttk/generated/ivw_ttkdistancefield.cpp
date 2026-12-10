@@ -1,5 +1,5 @@
 #include "ivw_ttkdistancefield.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -53,12 +53,9 @@ struct Wrapper1 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"InputVertexScalarFieldNameNew", "Vertex Identifier Field",
-                              R"(Select the vertex identifier scalar field in the sources.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"InputVertexScalarFieldNameNew", "Vertex Identifier Field",
+                               R"(Select the vertex identifier scalar field in the sources.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Sources";
 };
@@ -186,8 +183,9 @@ Related publication: "A note on two problems in connexion with graphs",
 Edsger W. Dijkstra, Numerische Mathematik, 1959.)ivw";
 };
 
-void registerttkDistanceField(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkDistanceField>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkDistanceField() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<ttkDistanceField>>>();
 }
 
 }  // namespace vtkwrapper

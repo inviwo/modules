@@ -1,5 +1,5 @@
 #include "ivw_vtkparticlepathfilter.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -101,13 +101,10 @@ struct Wrapper4 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"SelectInputVectors", "SelectInputVectors",
-                              R"(Specify which vector array should be used for the
-integration through that filter.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"SelectInputVectors", "SelectInputVectors",
+                               R"(Specify which vector array should be used for the
+integration through that filter.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -183,8 +180,9 @@ containing polylines. This filter is available on the
 Toolbar.)ivw";
 };
 
-void registervtkParticlePathFilter(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<vtkParticlePathFilter>>();
+std::unique_ptr<ProcessorFactoryObject> registervtkParticlePathFilter() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<vtkParticlePathFilter>>>();
 }
 
 }  // namespace vtkwrapper

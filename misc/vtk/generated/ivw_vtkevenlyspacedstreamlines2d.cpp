@@ -1,5 +1,5 @@
 #include "ivw_vtkevenlyspacedstreamlines2d.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -43,13 +43,10 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"SelectInputVectors", "Vectors",
-                              R"(This property contains the name of the vector array from
-which to generate streamlines.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"SelectInputVectors", "Vectors",
+                               R"(This property contains the name of the vector array from
+which to generate streamlines.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -258,8 +255,9 @@ point-centered vectors aligned with plane XY.
 The output is polygonal data containing polylines.)ivw";
 };
 
-void registervtkEvenlySpacedStreamlines2D(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<vtkEvenlySpacedStreamlines2D>>();
+std::unique_ptr<ProcessorFactoryObject> registervtkEvenlySpacedStreamlines2D() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<vtkEvenlySpacedStreamlines2D>>>();
 }
 
 }  // namespace vtkwrapper

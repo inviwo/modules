@@ -1,5 +1,5 @@
 #include "ivw_vtkimagemaptocolors.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -43,13 +43,10 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"SelectInputScalars", "Color By",
-                              R"(This property specifies the name of the scalar array
-from which we will color by.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"SelectInputScalars", "Color By",
+                               R"(This property specifies the name of the scalar array
+from which we will color by.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -103,8 +100,9 @@ struct VTKTraits<vtkImageMapToColors> {
         R"ivw(This filter generate a color based image data based on a selected data scalar)ivw";
 };
 
-void registervtkImageMapToColors(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<vtkImageMapToColors>>();
+std::unique_ptr<ProcessorFactoryObject> registervtkImageMapToColors() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<vtkImageMapToColors>>>();
 }
 
 }  // namespace vtkwrapper

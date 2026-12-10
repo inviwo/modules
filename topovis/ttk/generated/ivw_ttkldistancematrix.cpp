@@ -1,5 +1,5 @@
 #include "ivw_ttkldistancematrix.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -44,13 +44,10 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"ScalarField", "Scalar Field",
-                              R"(Select the scalar field to process. This scalar field should
-be available in all blocks of the input vtkMultiBlockDataSet.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"ScalarField", "Scalar Field",
+                               R"(Select the scalar field to process. This scalar field should
+be available in all blocks of the input vtkMultiBlockDataSet.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -156,8 +153,9 @@ Online examples:
 - https://topology-tool-kit.github.io/examples/clusteringKelvinHelmholtzInstabilities/)ivw";
 };
 
-void registerttkLDistanceMatrix(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkLDistanceMatrix>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkLDistanceMatrix() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<ttkLDistanceMatrix>>>();
 }
 
 }  // namespace vtkwrapper

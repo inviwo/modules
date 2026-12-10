@@ -1,5 +1,5 @@
 #include "ivw_ttkarrayeditor.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -96,12 +96,9 @@ struct Wrapper4 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"TargetArray", "Target Array",
-                              R"(Array that will be modified.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"TargetArray", "Target Array",
+                               R"(Array that will be modified.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Target";
 };
@@ -264,8 +261,8 @@ Online examples:
 - https://topology-tool-kit.github.io/examples/nestedTrackingFromOverlap/)ivw";
 };
 
-void registerttkArrayEditor(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkArrayEditor>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkArrayEditor() {
+    return std::make_unique<ProcessorFactoryObjectTemplate<VTKGenericProcessor<ttkArrayEditor>>>();
 }
 
 }  // namespace vtkwrapper

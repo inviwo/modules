@@ -1,5 +1,5 @@
 #include "ivw_vtkxmlunstructuredgridreader.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -64,14 +64,14 @@ struct VTKTraits<vtkXMLUnstructuredGridReader> {
     inline static std::array<Group, 0> groups = {};
     std::tuple<Wrapper0, Wrapper1> properties;
 
-    static constexpr std::string_view doc =
-        R"ivw(The XML Unstructured Grid reader reads the VTK XML
+    static constexpr std::string_view doc = R"ivw(The XML Unstructured Grid reader reads the VTK XML
 unstructured grid data file format. The standard extension
 is .vtu.)ivw";
 };
 
-void registervtkXMLUnstructuredGridReader(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<vtkXMLUnstructuredGridReader>>();
+std::unique_ptr<ProcessorFactoryObject> registervtkXMLUnstructuredGridReader() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<vtkXMLUnstructuredGridReader>>>();
 }
 
 }  // namespace vtkwrapper

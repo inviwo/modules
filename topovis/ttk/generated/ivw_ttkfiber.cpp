@@ -1,5 +1,5 @@
 #include "ivw_ttkfiber.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -44,12 +44,9 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"UComponent", "U Component",
-                              R"(U component of the bivariate field.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"UComponent", "U Component",
+                               R"(U component of the bivariate field.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -85,12 +82,9 @@ struct Wrapper2 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"VComponent", "V Component",
-                              R"(V component of the bivariate field.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"VComponent", "V Component",
+                               R"(V component of the bivariate field.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -205,8 +199,8 @@ Pavol Klacansky, Julien Tierny, Hamish Carr, Zhao Geng
 IEEE Transactions on Visualization and Computer Graphics, 2016.)ivw";
 };
 
-void registerttkFiber(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkFiber>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkFiber() {
+    return std::make_unique<ProcessorFactoryObjectTemplate<VTKGenericProcessor<ttkFiber>>>();
 }
 
 }  // namespace vtkwrapper

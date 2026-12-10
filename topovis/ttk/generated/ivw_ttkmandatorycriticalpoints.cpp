@@ -1,5 +1,5 @@
 #include "ivw_ttkmandatorycriticalpoints.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -44,12 +44,9 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"LowerBoundField", "Lower Bound Field",
-                              R"(Select the lower bound field to process.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"LowerBoundField", "Lower Bound Field",
+                               R"(Select the lower bound field to process.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -72,12 +69,9 @@ struct Wrapper1 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"UpperBoundField", "Upper Bound Field",
-                              R"(Select the upper bound field to process.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"UpperBoundField", "Upper Bound Field",
+                               R"(Select the upper bound field to process.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -313,8 +307,9 @@ Online Examples:
 - https://topology-tool-kit.github.io/examples/uncertainStartingVortex/)ivw";
 };
 
-void registerttkMandatoryCriticalPoints(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkMandatoryCriticalPoints>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkMandatoryCriticalPoints() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<ttkMandatoryCriticalPoints>>>();
 }
 
 }  // namespace vtkwrapper

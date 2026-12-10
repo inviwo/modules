@@ -1,5 +1,5 @@
 #include "ivw_ttkmorsesmalecomplex.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -44,12 +44,9 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"ScalarField", "Scalar Field",
-                              R"(Select the scalar field to process.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"ScalarField", "Scalar Field",
+                               R"(Select the scalar field to process.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -83,13 +80,10 @@ struct Wrapper2 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{
-            "OffsetField", "Offset Field",
-            R"(Select the input offset field (to disambiguate flat plateaus).)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{
+        "OffsetField", "Offset Field",
+        R"(Select the input offset field (to disambiguate flat plateaus).)"_help,
+        std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -375,8 +369,9 @@ Online examples:
 - https://topology-tool-kit.github.io/examples/tribute/)ivw";
 };
 
-void registerttkMorseSmaleComplex(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkMorseSmaleComplex>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkMorseSmaleComplex() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<ttkMorseSmaleComplex>>>();
 }
 
 }  // namespace vtkwrapper

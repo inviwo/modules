@@ -1,5 +1,5 @@
 #include "ivw_ttkgeometrysmoother.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -79,12 +79,9 @@ struct Wrapper3 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"InputMaskNew", "Input Mask Field",
-                              R"(Input mask field (used to mark vertices to smooth).)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"InputMaskNew", "Input Mask Field",
+                               R"(Input mask field (used to mark vertices to smooth).)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -208,8 +205,9 @@ Online examples:
 https://topology-tool-kit.github.io/examples/topologicalOptimization_pegasus/)ivw";
 };
 
-void registerttkGeometrySmoother(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkGeometrySmoother>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkGeometrySmoother() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<ttkGeometrySmoother>>>();
 }
 
 }  // namespace vtkwrapper

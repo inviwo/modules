@@ -1,5 +1,5 @@
 #include "ivw_ttkclusteringmetrics.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -44,12 +44,9 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"SelectClustering1", "Clustering1",
-                              R"(Select the columns representing the first clustering.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"SelectClustering1", "Clustering1",
+                               R"(Select the columns representing the first clustering.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Clustering1";
 };
@@ -72,12 +69,9 @@ struct Wrapper1 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"SelectClustering2", "Clustering2",
-                              R"(Select the columns representing the second clustering.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"SelectClustering2", "Clustering2",
+                               R"(Select the columns representing the second clustering.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Clustering2";
 };
@@ -176,8 +170,9 @@ struct VTKTraits<ttkClusteringMetrics> {
         R"ivw(This filters takes two columns of a vtkTable, each representing a clustering of the points. It computes two metrics indicating how the two clustering are similar: the NMI and the ARI values.)ivw";
 };
 
-void registerttkClusteringMetrics(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkClusteringMetrics>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkClusteringMetrics() {
+    return std::make_unique<
+        ProcessorFactoryObjectTemplate<VTKGenericProcessor<ttkClusteringMetrics>>>();
 }
 
 }  // namespace vtkwrapper

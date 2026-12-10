@@ -1,5 +1,5 @@
 #include "ivw_ttkcontourtree.h"
-#include <inviwo/core/common/inviwomodule.h>
+#include <inviwo/core/processors/processorfactoryobject.h>
 #include <inviwo/vtk/processors/vtkgenericprocessor.h>
 #include <inviwo/core/properties/ordinalproperty.h>
 #include <inviwo/core/properties/optionproperty.h>
@@ -44,12 +44,9 @@ struct Wrapper0 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"ScalarField", "Scalar Field",
-                              R"(The scalar array that will be used to compute the tree.)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"ScalarField", "Scalar Field",
+                               R"(The scalar array that will be used to compute the tree.)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -84,13 +81,10 @@ struct Wrapper2 : FieldSelection {
           vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS}},
         3};
 
-    CompositeProperty property{[&]() {
-        CompositeProperty tmp{"InputOffsetField", "Input Offset Field",
-                              R"(Select the scalar field to use as a vertex offset
-(used to disambiguate flat plateaus).)"_help};
-        tmp.addProperties(name, fieldAssociation);
-        return tmp;
-    }()};
+    CompositeProperty property{"InputOffsetField", "Input Offset Field",
+                               R"(Select the scalar field to use as a vertex offset
+(used to disambiguate flat plateaus).)"_help,
+                               std::tie(name, fieldAssociation)};
 
     static constexpr std::string_view inport = "Input";
 };
@@ -256,8 +250,8 @@ Online examples:
 - https://topology-tool-kit.github.io/examples/dragon/)ivw";
 };
 
-void registerttkContourTree(InviwoModule* module) {
-    module->registerProcessor<VTKGenericProcessor<ttkContourTree>>();
+std::unique_ptr<ProcessorFactoryObject> registerttkContourTree() {
+    return std::make_unique<ProcessorFactoryObjectTemplate<VTKGenericProcessor<ttkContourTree>>>();
 }
 
 }  // namespace vtkwrapper
