@@ -96,7 +96,7 @@ C3DAveragedPositions::C3DAveragedPositions()
                     "Radius used for sphere glyphs when rendering"_help,
                     5.0f,
                     {0.1f, ConstraintBehavior::Immutable},
-                    {100.0f, ConstraintBehavior::Mutable}}
+                    {10.0f, ConstraintBehavior::Editable}}
     , skipEmpty_{"skipEmpty", "Skip Empty Points",
                  "Skip markers with negative residuals (indicating invalid data)"_help, true}
     , picking_{this, 1, [this](PickingEvent* e) { handlePicking(e); }}
