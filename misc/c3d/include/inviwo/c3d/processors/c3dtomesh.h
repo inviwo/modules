@@ -80,6 +80,7 @@ private:
     BoolProperty skipEmpty_;
     BoolProperty enableTooltips_;
 
+    BoolProperty enablePointSelection_;
 	ListProperty pointSelection_;
 
     PickingMapper picking_;

@@ -79,19 +79,20 @@ C3DToMesh::C3DToMesh()
                     "Radius used for sphere glyphs when rendering"_help,
                     5.0f,
                     {0.1f, ConstraintBehavior::Immutable},
-                    {100.0f, ConstraintBehavior::Mutable}}
+                    {10.0f, ConstraintBehavior::Editable}}
     , skipEmpty_{"skipEmpty", "Skip Empty Points",
                  "Skip markers with negative residuals (indicating invalid data)"_help, true}
     , enableTooltips_{"enableTooltips", "Enable Tooltips",
                       "Show point name, frame, time, and position on hover"_help, true}
-
-    , pointSelection_{"pointSelection", "PointSelection",
+    , enablePointSelection_{"enablePointSelection", "Enable Point Selection", true}
+    , pointSelection_{"pointSelection", "Point Selection",
                       std::make_unique<StringProperty>("point", "Point")}
 
     , picking_{this, 1, [this](PickingEvent* e) { handlePicking(e); }} {
 
     addPorts(inport_, bnl_, outport_);
-    addProperties(cropFrames_, frame_, markerRadius_, skipEmpty_, enableTooltips_, pointSelection_);
+    addProperties(cropFrames_, frame_, markerRadius_, skipEmpty_, enableTooltips_,
+                  enablePointSelection_, pointSelection_);
 }
 
 void C3DToMesh::process() {
@@ -111,7 +112,7 @@ void C3DToMesh::process() {
     }
 
     std::vector<size_t> pointIndices;
-    if (pointSelection_.empty()) {
+    if (!enablePointSelection_ || pointSelection_.empty()) {
         pointIndices.assign_range(std::views::iota(0uz, nbPoints));
     } else {
         for (const auto* prop : pointSelection_) {
@@ -133,6 +134,7 @@ void C3DToMesh::process() {
     std::vector<vec3> positions;
     std::vector<vec4> colors;
     std::vector<float> radii;
+    std::vector<float> metadata;
     std::vector<uint32_t> index;
     std::vector<uint32_t> pickIds;
 
@@ -140,6 +142,7 @@ void C3DToMesh::process() {
     positions.reserve(nbPoints * totalFrames);
     colors.reserve(nbPoints * totalFrames);
     radii.reserve(nbPoints * totalFrames);
+    metadata.reserve(nbPoints * totalFrames);
     index.reserve(nbPoints * totalFrames);
     pickIds.reserve(nbPoints * totalFrames);
     picking_.resize(std::max<size_t>(nbPoints * nbFrames, 1));
@@ -167,6 +170,7 @@ void C3DToMesh::process() {
                                 0.5f + 0.5f * std::cos(tau * (hue + 0.667f)), 1.0f);
 
             radii.emplace_back(markerRadius_.get());
+            metadata.emplace_back(static_cast<float>(frameIdx) / static_cast<float>(nbFrames));
 
             // Unique ID for each point
             pickIds.emplace_back(
@@ -180,6 +184,7 @@ void C3DToMesh::process() {
     mesh->addBuffer(BufferType::PositionAttrib, util::makeBuffer(std::move(positions)));
     mesh->addBuffer(BufferType::ColorAttrib, util::makeBuffer(std::move(colors)));
     mesh->addBuffer(BufferType::RadiiAttrib, util::makeBuffer(std::move(radii)));
+    mesh->addBuffer(BufferType::ScalarMetaAttrib, util::makeBuffer(std::move(metadata)));
     mesh->addBuffer(BufferType::IndexAttrib, util::makeBuffer(std::move(index)));
     mesh->addBuffer(BufferType::PickingAttrib, util::makeBuffer(std::move(pickIds)));
 
