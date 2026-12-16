@@ -55,8 +55,18 @@
 #include <modules/basegl/shadercomponents/temporalvolumecomponent.h>
 #include <modules/basegl/shadercomponents/tfcomponent.h>
 
+#include <modules/hdf5/properties/dimselectionproperty.h>
+
 namespace inviwo {
 
+/**
+ * Temporal volume component for NEMO/ORCA data mapped onto a sphere. The sample positions are
+ * converted from the sphere to ORCA grid indices analytically (orca_inverse.glsl) and then into
+ * texture coordinates of the loaded volume. Since the grid indices refer to the full ORCA grid,
+ * the `region` property describes which part of the grid the loaded volume covers (start and
+ * stride along i and j; the size is taken from the volume itself). Link it from the `selection`
+ * of an OrcaRegionSelector when only a sub-region is loaded.
+ */
 class IVW_MODULE_OCEANFLOW_API NemoVolumeComponent : public TemporalVolumeComponent {
 public:
     explicit NemoVolumeComponent(std::string_view name, Gradients gradients = Gradients::Single,
@@ -68,6 +78,9 @@ public:
     virtual std::vector<Segment> getSegments() override;
 
     FloatProperty zZoom;
+    CompositeProperty region;
+    hdf5::DimSelectionProperty regionX;
+    hdf5::DimSelectionProperty regionY;
 };
 
 class IVW_MODULE_OCEANFLOW_API VolumeMaskComponent : public ShaderComponent {
@@ -116,7 +129,7 @@ private:
     PositionIndicatorComponent positionIndicator_;
     SampleTransformComponent sampleTransform_;
     VolumeMaskComponent mask_;
-	SurfaceComponent surface_;
+    SurfaceComponent surface_;
     TFComponent surfaceTF_;
     CameraTrackball trackball_;
 };

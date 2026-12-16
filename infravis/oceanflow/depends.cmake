@@ -3,6 +3,7 @@
 set(dependencies
     InviwoOpenGLModule 
     InviwoBaseGLModule
+    InviwoHDF5Module
 )
 
 # Add an alias for this module. Several modules can share an alias. 

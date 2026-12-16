@@ -29,6 +29,7 @@
 
 #include <inviwo/oceanflow/oceanflowmodule.h>
 #include <inviwo/oceanflow/processors/oceanraycaster.h>
+#include <inviwo/oceanflow/processors/orcaregionselector.h>
 
 #include <inviwo/oceanflow/shader_resources.h>
 
@@ -38,6 +39,7 @@ OceanFlowModule::OceanFlowModule(InviwoApplication* app) : InviwoModule(app, "Oc
 	oceanflow::addShaderResources(ShaderManager::getPtr(), {getPath(ModulePath::GLSL)});
 
     registerProcessor<OceanRaycaster>();
+    registerProcessor<OrcaRegionSelector>();
 }
 
 }  // namespace inviwo

@@ -36,12 +36,15 @@ In the north, each sample costs one complex `log`, two complex `sqrt`s, one `sin
 
 ## Things to know when using it
 
-- **Output:** you get a continuous 0-based `(i, j)`. The texture coordinate is `((i+0.5)/4322, (j+0.5)/3059)`, and `i` repeats with period 4320.
+- **Output:** `orcaLatLonToIJ` gives a continuous 0-based `(i, j)`; `i` repeats with period 4320. `orcaLatLonToTextureXY` gives the normalized texture coordinate of that point, `((i+0.5)/4322, (j+0.5)/3059)`.
+- **C++:** the same code is generated as a header-only float32 mirror in `inviwo::orca` (`latLonToIJ`, `latLonToTextureXY`, plus the grid constants `dims`, `nPeriod`, ...), useful for CPU-side lookups and for unit testing the shader math.
 - **Land:** points over land give plausible but meaningless indices. About 28% of the grid is land filled with −1, and you'll need your land mask for those points anyway.
 - **Where errors are largest:** the worst errors (about 2 cells) are near the two poles, which are over land, and in a few narrow Arctic channels.
-- **Cheaper version:** run `python orca_inverse_fit.py <file.nc> out.glsl 6 6` to generate the 6×6 version.
+- **Cheaper version:** run `python orca_inverse_fit.py <file.nc> -M 6 -F 6` to generate the 6×6 version.
 - **Other ORCA files:** the script works out the grid parameters from the file itself, so it should also work for other ORCA resolutions such as ORCA025 or ORCA05.
 
 Files:
-- `../glsl/orca_inverse.glsl`: the generated function `orcaLatLonToIJ(latDeg, lonDeg)`.
-- `orca_inverse_fit.py`: fits the model, prints the error figures and writes the GLSL.
+- `../glsl/orca_inverse.glsl`: the generated GLSL functions `orcaLatLonToIJ(latDeg, lonDeg)` and `orcaLatLonToTextureXY(latDeg, lonDeg)`.
+- `../include/inviwo/oceanflow/orcainverse.h`: the generated C++ header, `inviwo::orca::latLonToIJ` and `inviwo::orca::latLonToTextureXY`.
+- `orca_inverse_fit.py`: fits the model, prints the error figures and writes both files (`--glsl`/`--hpp` to change the paths, `''` to skip one). Needs `numpy`, `scipy`, `h5py`.
+- `../tests/unittests/orcainverse-test.cpp`: checks the C++ version against real grid points.

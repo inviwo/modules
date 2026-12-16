@@ -28,6 +28,7 @@
  *********************************************************************************/
 
 #include <inviwo/oceanflow/processors/oceanraycaster.h>
+#include <inviwo/oceanflow/orcainverse.h>
 
 #include <inviwo/core/algorithm/boundingbox.h>
 #include <inviwo/core/util/stringconversion.h>
@@ -47,18 +48,39 @@ namespace inviwo {
 
 NemoVolumeComponent::NemoVolumeComponent(std::string_view name, Gradients gradients, Document help)
     : TemporalVolumeComponent(name, gradients, std::move(help))
-    , zZoom{"zZoom", "Z Zoom factor", util::ordinalScale(1.0f)} {}
+    , zZoom{"zZoom", "Z Zoom factor", util::ordinalScale(1.0f)}
+    , region{"region", "Loaded Region",
+             "The part of the full ORCA grid that the loaded volume covers, as HDF5 dimension "
+             "selections of the i (x) and j (y) axes. Only start and stride are used, the size "
+             "is taken from the volume. Link from the selection of an ORCA Region Selector"_help}
+    , regionX{"x", "X (i, longitude axis)"}
+    , regionY{"y", "Y (j, latitude axis)"} {
+
+    region.addProperties(regionX, regionY);
+    region.setCollapsed(true);
+    regionX.update(static_cast<std::size_t>(orca::dims.x));
+    regionY.update(static_cast<std::size_t>(orca::dims.y));
+}
 
 NemoVolumeComponent::~NemoVolumeComponent() = default;
 
 void NemoVolumeComponent::process(Shader& shader, TextureUnitContainer& cont) {
     TemporalVolumeComponent::process(shader, cont);
     utilgl::setUniforms(shader, zZoom);
+
+    StrBuffer buff;
+    shader.setUniform(
+        buff.replace("{}RegionStart", getName()),
+        vec2{static_cast<float>(regionX.start.get()), static_cast<float>(regionY.start.get())});
+    shader.setUniform(
+        buff.replace("{}RegionStride", getName()),
+        vec2{static_cast<float>(regionX.stride.get()), static_cast<float>(regionY.stride.get())});
 }
 
 std::vector<Property*> NemoVolumeComponent::getProperties() {
     auto props = TemporalVolumeComponent::getProperties();
     props.emplace_back(&zZoom);
+    props.emplace_back(&region);
     return props;
 }
 
@@ -72,13 +94,16 @@ constexpr std::string_view includes = util::trim(R"(
 
 constexpr std::string_view uniformsZoom = util::trim(R"(
 uniform float zZoom;
+uniform vec2 {0}RegionStart = vec2(0.0);
+uniform vec2 {0}RegionStride = vec2(1.0);
 )");
 
 constexpr std::string_view depth = util::trim(R"(
 )");
 
 constexpr std::string_view sample = util::trim(R"(
-{0}SamplePosition = mapPositionToTexture({0}SamplePosition, zZoom);
+{0}SamplePosition = mapPositionToTexture({0}SamplePosition, zZoom, {0}RegionStart, {0}RegionStride,
+                                         {0}Parameters.dimensions.xy);
 )");
 
 constexpr std::string_view continueIfOutside = util::trim(R"(
@@ -232,9 +257,7 @@ OceanRaycaster::OceanRaycaster(std::string_view identifier, std::string_view dis
     , volume_{"volume", NemoVolumeComponent::Gradients::Single,
               "input Nemo volume (Only one channel will be rendered)"_help}
     , camera_{"camera", [this]() -> std::optional<dmat4> { return entryExit_.boundingBox(); }}
-    , entryExit_{[](CoordinateSpace , CoordinateSpace ) -> glm::dmat4 {
-                     return mat4{1.0};
-                 },
+    , entryExit_{[](CoordinateSpace, CoordinateSpace) -> glm::dmat4 { return mat4{1.0}; },
                  camera_.getName()}
     , background_{*this}
     , isoTF_{&volume_.volumePort}

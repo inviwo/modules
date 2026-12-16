@@ -29,21 +29,14 @@ float linearMap(float val, vec2 from, vec2 to) {
     return (val - from.x) / (from.y - from.x) * (to.y - to.x) + to.x;
 }
 
+// Geographic (lat, lon) in degrees of a point on the sphere, in the same convention as the
+// AnalyticEntryExitComponent: +z is the north pole (lat 90) and longitude is the angle around the
+// z axis measured from the +x axis (lon 0 = Greenwich, east positive).
 vec3 rThetaPhiToLatLonDepth(vec3 rThetaPhi) {
-    float lat = rThetaPhi.z * 180 / PI - 90;
-    float lon = -rThetaPhi.y * 180 / PI;
+    float lat = 90 - rThetaPhi.z * 180 / PI;
+    float lon = rThetaPhi.y * 180 / PI;
 	float depth = linearMap(1 - rThetaPhi.x, vec2(0, 0.2), vec2(0, 1));
 	return vec3(lat, lon, depth);
-}
-
-vec2 orcaLatLonToTex(float latDeg, float lonDeg) {
-	
-	vec2 ij = orcaLatLonToIJ(latDeg, lonDeg);
-
-    float x = (ij.x + 0.5) / 4322;
-    float y = (ij.y + 0.5) / 3059;
-
-    return vec2(x,y);
 }
 
 // Take a texture pos [0,1] return a pos [-1,1]
@@ -59,11 +52,25 @@ vec3 cartesianToSpherical(vec3 p) {
     return vec3(r, theta, phi);
 }
 
-vec3 mapPositionToTexture(vec3 position, float zZoom = 1.0) {
+// Texture coordinate of the full-grid ORCA index ij inside a loaded sub-volume that covers the
+// grid indices regionStart + regionStride * [0, regionDims). For the full grid use
+// regionStart = vec2(0), regionStride = vec2(1) and regionDims = ORCA_DIMS, which equals
+// orcaLatLonToTextureXY. Positions outside the region end up outside [0, 1].
+vec2 orcaIJToRegionTextureXY(vec2 ij, vec2 regionStart, vec2 regionStride, vec2 regionDims) {
+    return ((ij - regionStart) / regionStride + 0.5) / regionDims;
+//    return ((ij - regionStart) / regionStride + 0.5) / ORCA_DIMS;
+
+}
+
+vec3 mapPositionToTexture(vec3 position, float zZoom, vec2 regionStart, vec2 regionStride,
+                          vec2 regionDims) {
 	vec3 spherePos = textureSamplePosToSpherePos(position);
 	vec3 rThetePhi = cartesianToSpherical(spherePos);
 	vec3 latLonDepth = rThetaPhiToLatLonDepth(rThetePhi);
-	vec2 texXY = orcaLatLonToTex(latLonDepth.x, latLonDepth.y);
+	vec2 ij = orcaLatLonToIJ(latLonDepth.x, latLonDepth.y);
+	vec2 texXY = orcaIJToRegionTextureXY(ij, regionStart, regionStride, regionDims);
+
+    //vec2 texXY = orcaLatLonToTextureXY(latLonDepth.x, latLonDepth.y);
 
 	float z = mapDepthToTexture(latLonDepth.z * 6000.0 / zZoom);
 
