@@ -29,6 +29,7 @@
 
 #include <inviwo/c3d/processors/c3daveragedpositions.h>
 #include <inviwo/core/interaction/events/pickingevent.h>
+#include <inviwo/core/util/stringconversion.h>
 
 #include <inviwo/core/util/stringconversion.h>
 
