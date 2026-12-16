@@ -29,7 +29,11 @@
 
 #include <inviwo/integrallinefiltering/processors/integrallinestodataframe.h>
 
+#include <inviwo/core/util/stringconversion.h>
 #include <inviwo/integrallinefiltering/algorithm/shannonentropy.h>
+#include <modules/vectorfieldvisualization/datastructures/integralline.h>
+
+#include <fmt/format.h>
 
 namespace inviwo {
 
@@ -291,8 +295,8 @@ void IntegralLinesToDataFrame::process() {
 
             funcs.push_back(
                 [fwd = fwdTarminationReason, bwd = bwdTarminationReason](const IntegralLine& line) {
-                    fwd->add(inviwo::toString(line.getForwardTerminationReason()));
-                    bwd->add(inviwo::toString(line.getBackwardTerminationReason()));
+                    fwd->add(format_as(line.getForwardTerminationReason()));
+                    bwd->add(format_as(line.getBackwardTerminationReason()));
                 });
         }
 

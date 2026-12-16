@@ -78,7 +78,7 @@ struct is_pair<std::pair<T1, T2>> : public std::true_type {};
  */
 template <typename Histogram>
 double shannonEntropy(const Histogram& histogram) {
-    size_t c = std::accumulate(histogram.begin(), histogram.end(), 0, [](size_t a, auto bin) {
+    size_t c = std::accumulate(histogram.begin(), histogram.end(), 0uz, [](size_t a, auto bin) {
         if constexpr (detail::is_pair<decltype(bin)>::value) {
             return a + bin.second;
         } else {

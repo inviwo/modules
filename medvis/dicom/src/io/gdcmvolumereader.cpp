@@ -35,6 +35,7 @@
 #include <inviwo/core/util/filesystem.h>
 #include <inviwo/core/util/formatconversion.h>
 #include <inviwo/core/util/stringconversion.h>
+#include <inviwo/core/util/glmfmt.h>
 #include <inviwo/core/datastructures/volume/volume.h>
 
 #include <fmt/format.h>
@@ -446,7 +447,7 @@ std::shared_ptr<VolumeSequence> GdcmVolumeReader::tryReadDICOMDIR(
         if (glm::compMul(series.dims) > 0) {
             ++volindex;
             buf.append("{}", createLine("Volume Idx:", volindex, indent + 2));
-            buf.append("{}", createLine("Dimensions:", toString(series.dims), indent + 2));
+            buf.append("{}", createLine("Dimensions:", series.dims, indent + 2));
         }
         if (!series.desc.empty()) {
             buf.append("{}", createLine("Desc.:", series.desc, indent + 2));
