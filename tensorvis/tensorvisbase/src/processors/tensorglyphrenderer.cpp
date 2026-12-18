@@ -93,17 +93,6 @@ TensorGlyphRenderer::TensorGlyphRenderer()
 
     shader_.onReload([this]() { invalidate(InvalidationLevel::InvalidResources); });
 
-    meshInport_.onChange([&]() {
-        meshDrawers_.clear();
-
-        for (const auto& mesh : *meshInport_.getData()) {
-            meshDrawers_.emplace_back(
-                InviwoApplication::getPtr()->getMeshDrawerFactory()->create(mesh.get()));
-        }
-
-        picking_.resize(meshInport_.getData()->size());
-    });
-
     indexOutport_.setData(std::make_shared<unsigned int>(0));
 
     addProperty(selectedIDProperty_);
@@ -170,6 +159,16 @@ void TensorGlyphRenderer::addCommonShaderDefines(Shader& shader) {
 }
 
 void TensorGlyphRenderer::process() {
+    if (meshInport_.isChanged()) {
+        meshDrawers_.clear();
+
+        for (const auto& mesh : *meshInport_.getData()) {
+            meshDrawers_.emplace_back(
+                InviwoApplication::getPtr()->getMeshDrawerFactory()->create(mesh.get()));
+        }
+        picking_.resize(meshInport_.getData()->size());
+    }
+
     if (imageInport_.isReady()) {
         if (!tmp_ || tmp_->getDimensions() != outport_.getDimensions() ||
             tmp_->getDataFormat() != outport_.getDataFormat()) {

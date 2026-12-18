@@ -41,6 +41,8 @@
 #include <vtkDataObject.h>
 #include <vtkDataObjectTypes.h>
 
+#include <sstream>
+
 namespace inviwo::vtk {
 
 VtkOutport::VtkOutport(std::string_view identifier, std::string_view vtkDataClassName,

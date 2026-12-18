@@ -151,23 +151,23 @@ public:
 
                 if (avg || sds) {
                     const auto mean = std::accumulate(values.begin(), values.end(), 0.f) /
-                                      std::max(size_t(1), values.size());
+                                      std::max(1.0f, static_cast<float>(values.size()));
                     if (avg) {
                         avg->push_back(mean);
                     }
                     if (sds) {
-                        float stdev = std::accumulate(
+                        auto stdev = std::accumulate(
                             values.begin(), values.end(), 0.0f,
                             [mean](float d, auto& v) { return d + (v - mean) * (v - mean); });
-                        stdev = std::sqrt(stdev / (values.size() - 1));
+                        stdev = std::sqrt(stdev / static_cast<float>(values.size() - 1));
                         sds->push_back(stdev);
                     }
                 }
                 if (!percentiles.empty()) {
                     std::sort(values.begin(), values.end());
                     for (auto zipped : util::zip(percentilesColumns, percentiles)) {
-                        get<0>(zipped)->push_back(
-                            values[static_cast<size_t>(get<1>(zipped) * (values.size() - 1))]);
+                        get<0>(zipped)->push_back(values[static_cast<size_t>(
+                            get<1>(zipped) * static_cast<float>(values.size() - 1))]);
                     }
                 }
             });

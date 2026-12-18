@@ -29,7 +29,11 @@
 
 #include <inviwo/integrallinefiltering/processors/integrallinestodataframe.h>
 
+#include <inviwo/core/util/stringconversion.h>
 #include <inviwo/integrallinefiltering/algorithm/shannonentropy.h>
+#include <modules/vectorfieldvisualization/datastructures/integralline.h>
+
+#include <fmt/format.h>
 
 namespace inviwo {
 
@@ -199,22 +203,6 @@ IntegralLinesToDataFrame::IntegralLinesToDataFrame()
     addProperties(includeLineID_, includeNumberOfPoints_, includeLineLength_, includeTortuosity_,
                   includeTerminationReason_, includeEntropy_, includeStartPositions_,
                   includeEndPositions_, metaDataSettings_);
-
-    lines_.onChange([this]() {
-        if (auto lines = lines_.getData()) {
-            if (lines->size() > 0) {
-                for (const auto& p : metaDataSettings_.getPropertiesByType<MetaDataSettings>()) {
-                    p->setVisible(false);
-                }
-
-                for (const auto& keyBuf : lines->front().getMetaDataBuffers()) {
-                    auto prop = geMetaDataSettings(keyBuf.first);
-                    prop->setVisible(true);
-                    prop->updateDataFormat(keyBuf.second->getDataFormat());
-                }
-            }
-        }
-    });
 }
 
 namespace detail {
@@ -228,6 +216,22 @@ std::vector<T>& createColumn(DataFrame& df, std::string name) {
 }  // namespace detail
 
 void IntegralLinesToDataFrame::process() {
+    if (lines_.isChanged()) {
+        if (auto lines = lines_.getData()) {
+            if (lines->size() > 0) {
+                for (const auto& p : metaDataSettings_.getPropertiesByType<MetaDataSettings>()) {
+                    p->setVisible(false);
+                }
+
+                for (const auto& keyBuf : lines->front().getMetaDataBuffers()) {
+                    auto prop = geMetaDataSettings(keyBuf.first);
+                    prop->setVisible(true);
+                    prop->updateDataFormat(keyBuf.second->getDataFormat());
+                }
+            }
+        }
+    }
+
     auto lines = lines_.getData();
 
     auto df = std::make_shared<DataFrame>(static_cast<std::uint32_t>(lines->size()));
@@ -291,8 +295,8 @@ void IntegralLinesToDataFrame::process() {
 
             funcs.push_back(
                 [fwd = fwdTarminationReason, bwd = bwdTarminationReason](const IntegralLine& line) {
-                    fwd->add(inviwo::toString(line.getForwardTerminationReason()));
-                    bwd->add(inviwo::toString(line.getBackwardTerminationReason()));
+                    fwd->add(format_as(line.getForwardTerminationReason()));
+                    bwd->add(format_as(line.getBackwardTerminationReason()));
                 });
         }
 

@@ -32,7 +32,7 @@
 #include <inviwo/core/common/inviwo.h>
 
 #include <vector>
-#include <ostream>
+#include <string>
 #include <filesystem>
 
 #include <warn/push>
@@ -148,46 +148,9 @@ struct IVW_MODULE_DICOM_API Patient {
 
 }  // namespace dicomdir
 
-template <class Elem, class Traits>
-std::basic_ostream<Elem, Traits>& operator<<(std::basic_ostream<Elem, Traits>& ss,
-                                             const dicomdir::Patient& patient) {
-    ss << "[ DICOM Patient"
-       << "\n  Name: " << patient.patientName << "\n  ID:   " << patient.patientId
-       << "\n  No. Studies: " << patient.studies.size() << " ]";
-    return ss;
-}
-
-template <class Elem, class Traits>
-std::basic_ostream<Elem, Traits>& operator<<(std::basic_ostream<Elem, Traits>& ss,
-                                             const dicomdir::Study& study) {
-    ss << "[ DICOM Study"
-       << "\n  Desc.: " << study.desc << "\n  Date: " << study.date
-       << "\n  No. Series: " << study.series.size();
-    return ss;
-}
-
-template <class Elem, class Traits>
-std::basic_ostream<Elem, Traits>& operator<<(std::basic_ostream<Elem, Traits>& ss,
-                                             const dicomdir::Series& series) {
-    ss << "[ DICOM Series"
-       << "\n  Desc.: " << series.desc << "\n  Modality: " << series.modality
-       << "\n  No. Images: " << series.images.size() << "\n  Dimensions: " << series.dims << " ]";
-    return ss;
-}
-
-template <class Elem, class Traits>
-std::basic_ostream<Elem, Traits>& operator<<(std::basic_ostream<Elem, Traits>& ss,
-                                             const dicomdir::Image& image) {
-    // clang-format off
-    ss << "[ DICOM Image" << "\n  Path:         " << image.path
-       << "\n  OrientationX: " << image.orientationX
-       << "\n  OrientationY: " << image.orientationY
-       << "\n  Origin:       " << image.origin
-       << "\n  Thickness:    " << image.sliceThickness 
-       << "\n  z pos:        " << image.zPos
-       << "\n  Window (center, width): " << image.windowCenter << ", " << image.windowWidth << " ]";
-    // clang-format on
-    return ss;
-}
+IVW_MODULE_DICOM_API std::string format_as(const dicomdir::Patient& patient);
+IVW_MODULE_DICOM_API std::string format_as(const dicomdir::Study& study);
+IVW_MODULE_DICOM_API std::string format_as(const dicomdir::Series& series);
+IVW_MODULE_DICOM_API std::string format_as(const dicomdir::Image& image);
 
 }  // namespace inviwo

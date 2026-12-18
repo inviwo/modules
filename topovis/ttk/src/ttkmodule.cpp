@@ -29,6 +29,8 @@
 
 #include <inviwo/ttk/ttkmodule.h>
 
+#include <inviwo/core/util/stringconversion.h>
+
 #include <registerfilters.h>
 
 namespace inviwo {

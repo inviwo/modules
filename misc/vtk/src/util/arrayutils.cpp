@@ -32,6 +32,7 @@
 #include <inviwo/core/datastructures/image/layer.h>
 #include <inviwo/core/datastructures/volume/volume.h>
 #include <inviwo/core/util/glm.h>
+#include <inviwo/core/util/stringconversion.h>
 
 #include <vtkImageData.h>
 #include <vtkPointData.h>

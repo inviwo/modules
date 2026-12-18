@@ -34,6 +34,7 @@
 #include <inviwo/core/util/stdextensions.h>
 #include <inviwo/core/util/filesystem.h>
 #include <inviwo/core/util/glmmat.h>
+#include <inviwo/core/util/glmfmt.h>
 
 #include <fmt/format.h>
 #include <fmt/std.h>
@@ -52,6 +53,8 @@
 
 #include <algorithm>
 #include <array>
+
+#include <fmt/format.h>
 
 namespace inviwo {
 
@@ -187,7 +190,7 @@ void Series::updateImageInformation(const std::filesystem::path& dicompath) {
             throw DataReaderException(
                 SourceContext{},
                 "image sizes differ in DICOM series '{}', expected {} but found {} ('{}')", desc,
-                toString(ref.dims), toString(img.dims), dicompath);
+                ref.dims, img.dims, dicompath);
         }
         if (ref.pixelformat != img.pixelformat) {
             throw DataReaderException(SourceContext{},
@@ -251,7 +254,7 @@ void Series::updateImageInformation(const std::filesystem::path& dicompath) {
     }
     if (warnPixelSpacing) {
         log::warn("pixel spacings differ in DICOM series '{}', expected {} ('{}')", desc,
-                  toString(refImage.pixelSpacing), dicompath);
+                  refImage.pixelSpacing, dicompath);
     }
     if (warnOrientation) {
         log::warn("image orientations differ in DICOM series '{}' ('{}')", desc, dicompath);
@@ -287,5 +290,30 @@ void Series::sortImages() {
 bool Series::empty() const { return images.empty(); }
 
 }  // namespace dicomdir
+
+std::string format_as(const dicomdir::Patient& patient) {
+    return fmt::format("[ DICOM Patient\n  Name: {}\n  ID:   {}\n  No. Studies: {} ]",
+                       patient.patientName, patient.patientId, patient.studies.size());
+}
+
+std::string format_as(const dicomdir::Study& study) {
+    return fmt::format("[ DICOM Study\n  Desc.: {}\n  Date: {}\n  No. Series: {} ]", study.desc,
+                       study.date, study.series.size());
+}
+
+std::string format_as(const dicomdir::Series& series) {
+    return fmt::format(
+        "[ DICOM Series\n  Desc.: {}\n  Modality: {}\n  No. Images: {}\n  Dimensions: {} ]",
+        series.desc, series.modality, series.images.size(), series.dims);
+}
+
+std::string format_as(const dicomdir::Image& image) {
+    return fmt::format(
+        "[ DICOM Image\n  Path:         {}\n  OrientationX: {}\n"
+        "  OrientationY: {}\n  Origin:       {}\n  Thickness:    {}\n  z pos:        {}\n  Window "
+        "(center, width): {}, {} ]",
+        image.path, image.orientationX, image.orientationY, image.origin, image.sliceThickness,
+        image.zPos, image.windowCenter, image.windowWidth);
+}
 
 }  // namespace inviwo

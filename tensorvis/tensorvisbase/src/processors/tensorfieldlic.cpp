@@ -118,9 +118,6 @@ TensorFieldLIC::TensorFieldLIC()
                   backgroundColor_, postProcessing_);
     postProcessing_.addProperties(intensityMapping_, brightness_, contrast_, gamma_);
 
-    inport_.onChange([&]() { invalidate(InvalidationLevel::InvalidResources); });
-    majorMinor_.onChange([&]() { invalidate(InvalidationLevel::InvalidResources); });
-
     inputDimensions_.setReadOnly(true);
     outputDimensions_.readonlyDependsOn(
         sizing_, [](OptionProperty<Sizing>& p) { return p.get() != Sizing::Custom; });
@@ -132,13 +129,15 @@ TensorFieldLIC::TensorFieldLIC()
     shader_.onReload([&]() { invalidate(InvalidationLevel::InvalidOutput); });
 }
 
-void TensorFieldLIC::initializeResources() {
-    if (!inport_.hasData() || !inport_.getData().get()) return;
-
-    updateEigenValues();
-}
+void TensorFieldLIC::initializeResources() {}
 
 void TensorFieldLIC::updateEigenValues() {
+    if (inport_.isChanged() || majorMinor_.isModified()) {
+        if (inport_.hasData()) {
+            updateEigenValues();
+        }
+    }
+
     auto subsampled = tensorutil::subsample2D(inport_.getData(),
                                               inport_.getData()->getDimensions() * size2_t(2, 2));
 

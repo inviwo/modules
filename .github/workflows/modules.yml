@@ -202,7 +202,11 @@ jobs:
       shell: bash
       run: |
         echo "::add-matcher::inviwo/.github/matchers/${{ matrix.system }}.json"
-        cmake --build build --config ${{ matrix.configuration }} --parallel --target ${{ matrix.targets }}
+        parallel_args=(--parallel)
+        if [[ "${{ matrix.system }}" == "windows" && "${{ matrix.linkage }}" == "static" ]]; then
+          parallel_args=(--parallel 2)
+        fi
+        cmake --build build --config ${{ matrix.configuration }} "${parallel_args[@]}" --target ${{ matrix.targets }}
         echo "::remove-matcher owner=compiler::"
         echo "::remove-matcher owner=linker::"
 
@@ -503,22 +507,24 @@ jobs:
       run: >
         cmake -S inviwo -B build --preset gha-dynamic
         -DCMAKE_CXX_FLAGS='-stdlib=libc++'
-        -DVCPKG_INSTALL_OPTIONS='--clean-after-build'
         -DCMAKE_BUILD_TYPE=Release
         -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+        -DIVW_MODULE_GLFW=ON
         -DIVW_MODULE_WEBBROWSER=ON
+        -DIVW_MODULE_WEBQT=ON
         -DIVW_MODULE_SGCT=ON
+        -DIVW_MODULE_DICOM=ON
         -DIVW_APP_INVIWO_DOME=ON
-        -DVCPKG_MANIFEST_FEATURES="python;qt;sgct;graphviz;openmesh;nanovg;vtk;ttk;ezc3d"
+        -DVCPKG_MANIFEST_FEATURES="python;qt;sgct;graphviz;openmesh;nanovg;vtk;ttk;ezc3d;dicom"
 
     - name: "Run clang-tidy"
-      uses: cpp-linter/cpp-linter-action@v2.16.7
+      uses: cpp-linter/cpp-linter-action@v2.24.2
       id: linter
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       with:
         repo-root: inviwo
-        database: ../build
+        database: build
         style: 'file'
         tidy-checks: ''
         version: ${{ env.LLVM_PATH }}

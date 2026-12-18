@@ -153,6 +153,9 @@ void addVTKPointsToDataFrame(vtkDataSet* dataSet, DataFrame& df) {
 
 void VTKToDataFrame::process() {
     auto data = vtkDataSet::SafeDownCast(inport_.getData());
+    if (!data) {
+        throw Exception{SourceContext{}, "Inport does not hold a vtkDataSet"};
+    }
 
     {
         auto cellData = data->GetCellData();
